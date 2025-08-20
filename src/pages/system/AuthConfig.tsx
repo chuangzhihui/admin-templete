@@ -3,6 +3,8 @@ import {Button, Form, Input, App, Row, Col, Switch} from 'antd';
 import   req from '../../util/request';
 import Helper from "../../util/Helper";
 import Title from "../../component/Title";
+import {getPwdRuleApi} from "../../api/admin/AdminApi";
+import {setAuthConfigApi} from "../../api/system/SystemApi";
 
 const Index = (_props: any, ref: any) => {
     const [form] = Form.useForm();
@@ -19,9 +21,9 @@ const Index = (_props: any, ref: any) => {
         getAuthConfig();
     },[])
     const getAuthConfig=()=>{
-        req.POST("admin/getPwdRule", {}).then((res:any) => {
-            if (res.code === 1) {
-                res.data.auto_backup=res.data.auto_backup==1;
+        getPwdRuleApi().then((res:any) => {
+            if (res.code === 200) {
+                res.data.autoBackup=res.data.autoBackup===1;
                 // console.log(res.data)
                 form.setFieldsValue(res.data)
             } else {
@@ -31,10 +33,10 @@ const Index = (_props: any, ref: any) => {
     }
     const onFinish = (data: any) => {
         setLoading(true);
-        data.auto_backup=data.auto_backup?1:0;
-        req.POST("setting/setAuthConfig", data).then((res:any) => {
+        data.autoBackup=data.autoBackup?1:0;
+        setAuthConfigApi(data).then((res:any) => {
             setLoading(false)
-            if (res.code === 1) {
+            if (res.code === 200) {
                message.success(res.msg)
             } else {
                 message.error(res.msg, 1.2)
@@ -45,58 +47,55 @@ const Index = (_props: any, ref: any) => {
         })
     }
     return (
-       <>
-           <Title title='登录安全配置' />
-          <div style={{paddingLeft:20}}>
-              <Row gutter={12}>
-                  <Col span={6} xs={24} sm={12} md={12} lg={8} xl={8} xxl={8}>
-                      <Form
-                          form={form}
-                          name="validateOnly"
-                          layout={"vertical"}
-                          autoComplete="off"
-                          onFinish={onFinish}
-                      >
-                          <Form.Item label='登录密码正则' name='pwd_reg' rules={[{ required: true, message: '请输入登录密码正则' }]}>
-                              <Input placeholder='请输入登录密码正则规则' />
-                          </Form.Item>
-                          <Form.Item label='登录密码规则描述' name='pwd_reg_desc' rules={[{ required: true, message: '请输入登录密码规则描述' }]}>
-                              <Input placeholder='请输入登录密码规则描述' />
-                          </Form.Item>
-                          <Form.Item   label='连续密码错误次数后冻结账号' name='fail_num'
+        <div style={{paddingLeft:20}}>
+            <Row gutter={12}>
+                <Col span={6} xs={24} sm={12} md={12} lg={8} xl={8} xxl={8}>
+                    <Form
+                        form={form}
+                        name="validateOnly"
+                        layout={"vertical"}
+                        autoComplete="off"
+                        onFinish={onFinish}
+                    >
+                        <Form.Item label='登录密码正则' name='pwdReg' rules={[{ required: true, message: '请输入登录密码正则' }]}>
+                            <Input placeholder='请输入登录密码正则规则' />
+                        </Form.Item>
+                        <Form.Item label='登录密码规则描述' name='pwdRegDesc' rules={[{ required: true, message: '请输入登录密码规则描述' }]}>
+                            <Input placeholder='请输入登录密码规则描述' />
+                        </Form.Item>
+                        <Form.Item   label='连续密码错误次数后冻结账号' name='failNum'
                                      rules={[{ required: true, message: '请输入连续密码错误多少次数后冻结账号' }]}>
-                              <Input type={"number"} placeholder='请输入连续密码错误多少次数后冻结账号' />
-                          </Form.Item>
-                          <Form.Item  label='清除密码错误记录的时间(秒)' name='fail_num_time'
-                                     rules={[{ required: true, message: '请输入清除密码错误记录的时间(秒)' }]}>
-                              <Input type={"number"} placeholder='请输入清除密码错误记录的时间(秒)' />
-                          </Form.Item>
-                          <Form.Item  label='静默多久后登录失效(秒)' name='timeout'
-                                      rules={[{ required: true, message: '请输入静默多久后登录失效(秒)' }]}>
-                              <Input type={"number"} placeholder='请输入静默多久后登录失效(秒)' />
-                          </Form.Item>
-                          <Form.Item  label='密码多少天后必须强制更换' name='pass_max'
-                                      rules={[{ required: true, message: '请输入密码多少天后必须强制更换' }]}>
-                              <Input type={"number"} placeholder='请输入密码多少天后必须强制更换' />
-                          </Form.Item>
-                          <Form.Item  label='多少天未修改密码开始提示用户修改密码' name='pass_wran'
-                                      rules={[{ required: true, message: '请输入多少天未修改密码开始提示用户修改密码' }]}>
-                              <Input type={"number"} placeholder='请输入多少天未修改密码开始提示用户修改密码' />
-                          </Form.Item>
-                          <Form.Item  label='是否开启自动备份' name='auto_backup' valuePropName="checked"
-                                      rules={[{ required: true, message: '请选择' }]}>
-                             <Switch  checkedChildren={"开启"} unCheckedChildren={"关闭"} />
-                          </Form.Item>
-                          <Form.Item  label='备份数据库规则' name='bakup_db_cron'
-                                      rules={[{ required: true, message: '请输入备份数据库时机的cron表达式' }]}>
-                              <Input  placeholder='请输入备份数据库时机的cron表达式' />
-                          </Form.Item>
-                          <Button loading={loading} type="primary" htmlType='submit' className='marglauto block '>确定</Button>
-                      </Form>
-                  </Col>
-              </Row>
-          </div>
-       </>
+                            <Input type={"number"} placeholder='请输入连续密码错误多少次数后冻结账号' />
+                        </Form.Item>
+                        <Form.Item  label='清除密码错误记录的时间(秒)' name='failNumTime'
+                                    rules={[{ required: true, message: '请输入清除密码错误记录的时间(秒)' }]}>
+                            <Input type={"number"} placeholder='请输入清除密码错误记录的时间(秒)' />
+                        </Form.Item>
+                        <Form.Item  label='静默多久后登录失效(秒)' name='timeOut'
+                                    rules={[{ required: true, message: '请输入静默多久后登录失效(秒)' }]}>
+                            <Input type={"number"} placeholder='请输入静默多久后登录失效(秒)' />
+                        </Form.Item>
+                        <Form.Item  label='密码多少天后必须强制更换' name='passMax'
+                                    rules={[{ required: true, message: '请输入密码多少天后必须强制更换' }]}>
+                            <Input type={"number"} placeholder='请输入密码多少天后必须强制更换' />
+                        </Form.Item>
+                        <Form.Item  label='多少天未修改密码开始提示用户修改密码' name='passWran'
+                                    rules={[{ required: true, message: '请输入多少天未修改密码开始提示用户修改密码' }]}>
+                            <Input type={"number"} placeholder='请输入多少天未修改密码开始提示用户修改密码' />
+                        </Form.Item>
+                        <Form.Item  label='是否开启自动备份' name='autoBackup' valuePropName="checked"
+                                    rules={[{ required: true, message: '请选择' }]}>
+                            <Switch  checkedChildren={"开启"} unCheckedChildren={"关闭"} />
+                        </Form.Item>
+                        <Form.Item  label='备份数据库规则' name='bakupDbCron'
+                                    rules={[{ required: true, message: '请输入备份数据库时机的cron表达式' }]}>
+                            <Input  placeholder='请输入备份数据库时机的cron表达式' />
+                        </Form.Item>
+                        <Button loading={loading} type="primary" htmlType='submit' className='marglauto block '>确定</Button>
+                    </Form>
+                </Col>
+            </Row>
+        </div>
     )
 }
 

@@ -5,6 +5,7 @@ import Helper from '../../../util/Helper';
 import Editor from '../../../component/Editor';
 import  req from '../../../util/request';
 import UploadImg from "../../../component/UploadImg";
+import {addSettingApi, editSettingApi} from "../../../api/system/SystemApi";
 const typeList = [
     { value: 1, label: '文本' },
     { value: 2, label: '数字' },
@@ -77,16 +78,15 @@ const Index = (_props: any, ref: any) => {
         {
             data.value=data.value.join(",")
         }
-        var url = 'setting/addSetting';
+       let api=addSettingApi;
         if (_props.type == 'edit') {
-            url = 'setting/editSetting';
+            api=editSettingApi;
             data.id = _props.data.id;
         } else {
             data.canDel = data.canDel ? 1 : 0;
         }
-        console.log(data);
-        req.POST(url, data).then(res => {
-            if (res.code == 1) {
+        api(data).then(res => {
+            if (res.code == 200) {
                 message.success(res.msg, 1.2)
                 _props.onOk()
             } else {

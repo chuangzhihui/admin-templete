@@ -7,6 +7,7 @@ import AddBasic from './AddBasic';  // 添加配置
 import Text from '../../../component/Text';
 import  req from '../../../util/request';
 import SearchView from "../../../component/SearchView";
+import {deleteSettingApi, settingListApi} from "../../../api/system/SystemApi";
 
 // const typeList = [
 // 	{ value: 1, label: '文本' },
@@ -89,7 +90,7 @@ const Index = (_props: any, ref: any) => {
 		tableRef.current.onRefresh()
 	}
 	const getList = (info: { page: number, size: number }, callback: any) => {
-		req.POST('setting/settingList', {
+		settingListApi({
 			page: info.page,
 			size: info.size,
 			orderBy: ''
@@ -114,25 +115,19 @@ const Index = (_props: any, ref: any) => {
 			centered: true,
 			maskClosable: true,
 			onOk: () => {
-				return new Promise<void>((resolve)=>{
-					req.POST('setting/delSetting', { id }).then(res => {
-						resolve();
-						if (res.code === 1) {
-							if (res.code == 1) {
-								message.success(res.msg, 1.2);
-								refresh();
-							} else {
-								message.error(res.msg, 1.2);
-							}
-						}
-					})
+				return deleteSettingApi(id).then(res => {
+					if (res.code == 200) {
+						message.success(res.msg, 1.2);
+						refresh();
+					} else {
+						message.error(res.msg, 1.2);
+					}
 				})
 			}
 		})
 	}
 	return (
 		<React.Fragment>
-			<Title title='基本信息配置列表' />
 			<SearchView
 			buttons={[<Button type="primary" onClick={() => {
 				setOpen(true)

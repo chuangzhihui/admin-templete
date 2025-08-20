@@ -4,6 +4,14 @@ import {App, Button, Col, Form, Input, Row, Switch} from 'antd';
 import Title from '../../component/Title';
 import   req from '../../util/request';
 import type { FormInstance } from 'antd/es/form';
+import {
+    getUploadConfigApi,
+    saveAliossApi,
+    saveLocalApi,
+    saveQiniuApi,
+    saveTosApi,
+    saveTxcosApi
+} from "../../api/system/SystemApi";
 
 const Index = (_props: any, ref: any) => {
     const { message } = App.useApp();
@@ -13,6 +21,7 @@ const Index = (_props: any, ref: any) => {
     const qnFormRef = React.useRef<FormInstance>(null);
     const aliFormRef = React.useRef<FormInstance>(null);
     const txFormRef = React.useRef<FormInstance>(null);
+    const tosFormRef = React.useRef<FormInstance>(null);
     const localFormRef = React.useRef<FormInstance>(null);
 
     useEffect(() => {
@@ -23,8 +32,8 @@ const Index = (_props: any, ref: any) => {
     }))
     //
     const refresh = () => {
-        req.POST('setting/getUploadConfig', {}).then(res => {
-            if (res.code === 1) {
+        getUploadConfigApi().then(res => {
+            if (res.code === 200) {
                 res.data.qiniu.visible = false;
                 res.data.alioss.visible = false;
                 res.data.txcos.visible = false;
@@ -35,6 +44,10 @@ const Index = (_props: any, ref: any) => {
                     res.data.alioss.visible = true;
                 } else if (res.data.visible == 3) {
                     res.data.txcos.visible = true;
+                }else if (res.data.visible == 4) {
+                    res.data.local.visible = true;
+                }else if (res.data.visible == 5) {
+                    res.data.tos.visible = true;
                 }
                 setInfo(res.data);
                 // 七牛云
@@ -49,11 +62,13 @@ const Index = (_props: any, ref: any) => {
                 txFormRef.current?.setFieldsValue({
                     txcos: res.data.txcos,
                 })
+                //火山云
+                tosFormRef.current?.setFieldsValue({
+                    tos: res.data.tos,
+                })
                 // 本地
                 localFormRef.current?.setFieldsValue({
-                    local: {
-                        visible:res.data.visible == 4 ? true : false
-                    },
+                    local: res.data.local,
                 })
             }
         })
@@ -62,23 +77,28 @@ const Index = (_props: any, ref: any) => {
         console.log(data);
         let key = Object.keys(data)[0];
         let obj: any = data[key];
-        let url = 'setting/saveLocal';
-        console.log(obj);
+        let api=null;
 
         if (key === 'qiniu') {
-            url = "setting/saveQiniu";
+            api=saveQiniuApi;
             obj.visible = obj.visible ? 1 : 0;
         } else if (key === 'alioss') {
-            url = "setting/saveAlioss";
+            api=saveAliossApi;
             obj.visible = obj.visible ? 2 : 0;
         } else if (key === 'txcos') {
-            url = "setting/saveTxcos";
+            api=saveTxcosApi;
             obj.visible = obj.visible ? 3 : 0;
-        } else {
+        } else if(key === 'local') {
+            api=saveLocalApi;
             obj.visible = obj.visible ? 4 : 0;
+        }else if(key === 'tos') {
+            api=saveTosApi;
+            obj.visible = obj.visible ? 5 : 0;
+        }else{
+            return message.error('配置错误');
         }
-        req.POST(url, obj).then(res => {
-            if (res.code === 1) {
+        api(obj).then(res => {
+            if (res.code === 200) {
                 message.success(res.msg, 1.2);
                 refresh();
             } else {
@@ -100,7 +120,11 @@ const Index = (_props: any, ref: any) => {
             txFormRef.current?.setFieldsValue({
                 txcos: info.txcos,
             });
-        } else if (key === 'local') {
+        } else if (key === 'tos') {
+            txFormRef.current?.setFieldsValue({
+                tos: info.tos,
+            });
+        }else if (key === 'local') {
             txFormRef.current?.setFieldsValue({
                 local: info.local,
             });
@@ -117,21 +141,24 @@ const Index = (_props: any, ref: any) => {
                     <Title title='七牛云配置' />
                     <Form
                         autoComplete='off'
-                        labelCol={{ flex: '70px' }}
+                       layout="vertical"
                         onFinish={onFinish}
                         ref={qnFormRef}
                         initialValues={{
                             qiniu: info.qiniu,
                         }}
                     >
-                        <Form.Item label='AK' name={['qiniu', 'ak']} className='paddh'>
-                            <Input placeholder='请输入' />
+                        <Form.Item label='AccessKey' name={['qiniu', 'accessKey']} className='paddh'>
+                            <Input placeholder='请输入AccessKey' />
                         </Form.Item>
-                        <Form.Item label='SK' name={['qiniu', 'sk']} className='paddh'>
-                            <Input placeholder='请输入' />
+                        <Form.Item label='SecretKey' name={['qiniu', 'secretKey']} className='paddh'>
+                            <Input placeholder='请输入SecretKey' />
                         </Form.Item>
                         <Form.Item label='仓库名称' name={['qiniu', 'bucket']} className='paddh'>
                             <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='上传节点' name={['qiniu', 'endpoint']} className='paddh'>
+                            <Input placeholder='请输入上传节点' />
                         </Form.Item>
                         <Form.Item label='七牛域名' name={['qiniu', 'domain']} className='paddh'>
                             <Input placeholder='请输入' />
@@ -139,7 +166,7 @@ const Index = (_props: any, ref: any) => {
                         <Form.Item label='使用状态' name={['qiniu', 'visible']} className='paddh' valuePropName='checked'>
                             <Switch checkedChildren='开启' unCheckedChildren='关闭' />
                         </Form.Item>
-                        <div className='paddh flex flex_end paddb20' style={{ marginTop: 80 }}>
+                        <div className='paddh flex flex_end paddb20'>
                             <Button type='primary' className='huibtn marginr12' onClick={() => reset('qiniu')}>重置</Button>
                             <Button type='primary' htmlType='submit'>保存</Button>
                         </div>
@@ -151,7 +178,7 @@ const Index = (_props: any, ref: any) => {
                     <Title title='阿里OSS配置' />
                     <Form
                         autoComplete='off'
-                        labelCol={{ flex: '100px' }}
+                        layout="vertical"
                         ref={aliFormRef}
                         name='alioss'
                         onFinish={onFinish}
@@ -186,14 +213,14 @@ const Index = (_props: any, ref: any) => {
                     <Title title='腾讯云配置' />
                     <Form
                         autoComplete='off'
-                        labelCol={{ flex: '100px' }}
+                        layout="vertical"
                         ref={txFormRef}
                         onFinish={onFinish}
                     >
                         <Form.Item label='AccessKeyID' name={['txcos', 'ak']} className='paddh'>
                             <Input placeholder='请输入' />
                         </Form.Item>
-                        <Form.Item label='SAccessKeyK' name={['txcos', 'sk']} className='paddh'>
+                        <Form.Item label='AccessKey' name={['txcos', 'sk']} className='paddh'>
                             <Input placeholder='请输入' />
                         </Form.Item>
                         <Form.Item label='仓库名称' name={['txcos', 'bucketName']} className='paddh'>
@@ -215,14 +242,58 @@ const Index = (_props: any, ref: any) => {
                     </Form>
                 </div>
             </Col>
+            <Col span={6}  xs={24} sm={24} md={24} lg={12} xl={12} xxl={6}>
+                <div className=' bgbai uploadSetItem' >
+                    <Title title='火山云配置' />
+                    <Form
+                        autoComplete='off'
+                        layout="vertical"
+                        ref={tosFormRef}
+                        onFinish={onFinish}
+                    >
+                        <Form.Item label='AccessKey' name={['tos', 'accessKey']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='SecretKey' name={['tos', 'secretKey']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='仓库名称' name={['tos', 'bucket']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='仓库地域' name={['tos', 'region']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='自定义域名' name={['tos', 'domain']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='使用状态' name={['tos', 'visible']} className='paddh' valuePropName='checked'>
+                            <Switch checkedChildren='开启' unCheckedChildren='关闭' />
+                        </Form.Item>
+                        <div className='paddh flex flex_end paddb20'>
+                            <Button type='primary' className='huibtn marginr12' onClick={() => reset('txcos')}>重置</Button>
+                            <Button type='primary' htmlType='submit'>保存</Button>
+                        </div>
+                    </Form>
+                </div>
+            </Col>
             <Col span={6} xs={24} sm={24} md={24} lg={12} xl={12} xxl={6}>
                 <div className=' bgbai uploadSetItem'>
                     <Title title='本地配置' />
                     <Form
                         autoComplete='off'
                         ref={localFormRef}
+                        layout={"vertical"}
                         onFinish={onFinish}
                     >
+                        <Form.Item label='上传路径' name={['local', 'path']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='上传地址' name={['local', 'host']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
+                        <Form.Item label='自定义域名' name={['local', 'domain']} className='paddh'>
+                            <Input placeholder='请输入' />
+                        </Form.Item>
                         <Form.Item label='使用状态' name={['local', 'visible']}  className='paddh' valuePropName='checked'>
                             <Switch checkedChildren='开启' unCheckedChildren='关闭' />
                         </Form.Item>

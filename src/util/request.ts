@@ -18,14 +18,14 @@ const requestFormData = (url:string,data:any,method:Method) => {
                 "Accept": "application/json",
                 'token': localStorage.getItem('honghuToken') || ""
             },
-            body: JSON.stringify(data),
+            body: method==="GET"?undefined:JSON.stringify(data),
         }).then((res) => {
                 if (!res.ok) {
                     // 服务器异常返回
                     throw Error('接口请求异常');
                 }
                 res.json().then((data:HttpResponse)=>{
-                    if (data.code === 999) {
+                    if (data.code === 401) {
                         if (localStorage.getItem('honghuToken')) {
                             localStorage.removeItem('honghuToken')
                         }
@@ -43,12 +43,14 @@ const requestFormData = (url:string,data:any,method:Method) => {
                     resolve(data);
                 });
             }).catch((error) => {
-                let result:HttpResponse={
-                    code:0,
-                    msg:error.errMsg,
-                    data:[]
-                }
-                resolve(result)
+                console.log(error);
+                message.error("请求网络失败!");
+                // let result:HttpResponse={
+                //     code:0,
+                //     msg:error.errMsg,
+                //     data:[]
+                // }
+                // resolve(result)
             });
     })
 };
@@ -72,7 +74,7 @@ const requestBlob= (url:string,data:any,method:Method) => {
             if(contentType=="application/json")
             {
                 res.json().then((data:HttpResponse)=>{
-                    if (data.code === 999) {
+                    if (data.code === 401) {
                         if (localStorage.getItem('honghuToken')) {
                             localStorage.removeItem('honghuToken')
                         }
@@ -82,7 +84,7 @@ const requestBlob= (url:string,data:any,method:Method) => {
                         return;
                     }
                     //没有操作权限
-                    if(data.code==888)
+                    if(data.code === 403)
                     {
                         message.error(data.msg);
                         data.code=0;

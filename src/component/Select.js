@@ -15,9 +15,9 @@ export default class Index extends React.Component {
         if (this.props.type) {
             var url = '';
             if (this.props.type == 'allrole') {
-                url = 'admin/getSearchRoleList';
+                url = 'common/getRoleSelectList';
             } else if (this.props.type == 'alladmin') {
-                url = 'admin/getSearchAdminList';
+                url = 'common/getAdminSelectList';
             }
             req.post(url, {}).then(res => {
                 if (res.code === 1) {

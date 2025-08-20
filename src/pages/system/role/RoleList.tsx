@@ -7,6 +7,7 @@ import AddRole from './AddRole';  // 添加/编辑角色
 import req from '../../../util/request';
 import CustomerSelect from "../../../component/CustomerSelect";
 import SearchView from "../../../component/SearchView";
+import {delRoleApi, roleListApi} from "../../../api/system/SystemApi";
 
 const Index = (_props: any, _ref: any) => {
 	const {
@@ -27,7 +28,7 @@ const Index = (_props: any, _ref: any) => {
 		}, {
 			title: '角色名称',
 			align: 'center',
-			dataIndex: 'role_name',
+			dataIndex: 'roleName',
 			width: 120,
 		}, {
 			title: '角色描述',
@@ -67,7 +68,7 @@ const Index = (_props: any, _ref: any) => {
 	}
 	// 获取列表数据
 	const getList = (info: any, callback: any) => {
-		req.POST('role/roleList', {
+		roleListApi({
 			page: info.page,
 			size: info.size,
 			orderBy: '',
@@ -92,8 +93,8 @@ const Index = (_props: any, _ref: any) => {
 			centered: true,
 			maskClosable: true,
 			onOk: () => {
-				req.POST('role/delRole', { role_id: data.role_id }).then(res => {
-					if (res.code == 1) {
+				return delRoleApi(data.roleId).then(res => {
+					if (res.code == 200) {
 						refresh();
 					} else {
 						message.error(res.msg, 1.2);
@@ -104,23 +105,6 @@ const Index = (_props: any, _ref: any) => {
 	}
 	return (
 		<React.Fragment>
-			{/*<div className='h100 flexColumn'>*/}
-			{/*	<div className='flwp'>*/}
-			{/*		<Button type="primary" onClick={() => {*/}
-			{/*			setOpen(true);*/}
-			{/*		}}>添加角色</Button>*/}
-			{/*	</div>*/}
-			{/*	<div className='bgbai margt20 flex_auto'>*/}
-			{/*		<Title title='角色列表' />*/}
-			{/*		<CustomTable*/}
-			{/*			ref={tableRef}*/}
-			{/*			columns={columns}*/}
-			{/*			onRefresh={onRefresh}*/}
-			{/*			scroll={{ y: window.innerHeight - 368,x:710 }}*/}
-			{/*		/>*/}
-			{/*	</div>*/}
-			{/*</div>*/}
-			<Title title='角色列表' />
 			<SearchView
 				buttons={[
 					<Button type="primary" onClick={() => {

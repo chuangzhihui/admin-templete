@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Form, Input,App } from 'antd';
 import  req from '../../util/request';
 import Helper from "../../util/Helper";
+import {editPwdApi, getPwdRuleApi} from "../../api/admin/AdminApi";
 
 const Index = () => {
     const [form] = Form.useForm();
@@ -11,10 +12,10 @@ const Index = () => {
     const [pwdRegTip,setPwdRegTip]=useState<string>("");
     useEffect(()=>{
         //获取密码正则表达式
-        req.POST("admin/getPwdRule", {}).then((res:any) => {
-            if (res.code === 1) {
-                setPwdReg(res.data.pwd_reg)
-                setPwdRegTip(res.data.pwd_reg_desc)
+       getPwdRuleApi().then((res:any) => {
+            if (res.code === 200) {
+                setPwdReg(res.data.pwdReg)
+                setPwdRegTip(res.data.pwdRegDesc)
             } else {
                 message.error(res.msg, 1.2)
             }
@@ -22,7 +23,7 @@ const Index = () => {
     },[])
     const onFinish = (data: any) => {
         setLoading(true);
-        req.POST("admin/editPwd", data).then((res:any) => {
+        editPwdApi(data).then((res:any) => {
             if (res.code === 1) {
                 message.success('修改成功，请重新登录！', 1.2, () => {
                     window.location.href = ''

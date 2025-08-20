@@ -33,10 +33,10 @@ export default class Index extends React.Component {
                 size: this.state.size,
                 orderBy: this.state.orderBy
             }, (res) => {
-                if (res.code == 1) {
+                if (res.code == 200) {
                     this.setState({
                         total: res.data.all,
-                        data: this.initData(res.data.datas, res.data.all),
+                        data: this.initData(res.data.list, res.data.all),
                         loading: false,
                     })
                 } else {
@@ -48,10 +48,18 @@ export default class Index extends React.Component {
             })
         })
     }
-    initData(arry, total) {
+    initData(arry, total,pkey="") {
         let arryNew = []
         arry.map((item, index) => {
             let key = Helper.getNum(index, total, this.state.size, this.state.page, this.state.orderBy)
+            if(pkey!="")
+            {
+                key=pkey+"-"+key
+            }
+            if(item.child && item.child.length > 0)
+            {
+                item.child =this.initData(item.child, item.child.length,key)
+            }
             arryNew.push(Object.assign({}, item, { key: key }))
         })
         return arryNew

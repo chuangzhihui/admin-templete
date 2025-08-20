@@ -8,6 +8,7 @@ import req from '../../../util/request';
 import AddAdmin from './AddAdmin';
 import SearchView from "../../../component/SearchView";
 import Text from "../../../component/Text";
+import {adminListApi, delAdminApi} from "../../../api/admin/AdminApi";
 
 const Index = (_props: any, ref: any) => {
 	const {
@@ -24,29 +25,29 @@ const Index = (_props: any, ref: any) => {
 		{
 			title: 'ID',
 			align: 'center',
-			dataIndex: 'admin_id',
+			dataIndex: 'adminId',
 			width: 80,
 		}, {
 			title: '用户昵称',
 			align: 'center',
 			width: 120,
-			dataIndex: 'username'
+			dataIndex: 'userName'
 		}, {
 			title: '角色',
 			align: 'center',
 			width: 120,
-			dataIndex: 'role_name'
+			dataIndex: 'roleName'
 		}, {
 			title: '上次登录时间',
 			align: 'center',
-			dataIndex: 'last_login_time',
+			dataIndex: 'lastLoginTime',
 			width: 180,
 			render: (time: string) => `${time || '-'}`
 		}, {
 			title: '上次登录IP',
 			align: 'center',
 			width: 180,
-			dataIndex: 'last_login_ip',
+			dataIndex: 'lastLoginIp',
 			render: (ip: string) => `${ip || '-'}`
 		}, {
 			title: '状态',
@@ -61,17 +62,6 @@ const Index = (_props: any, ref: any) => {
 								title:"提示",
 								content:"确定要"+(status==0?"解冻":"冻结")+"该用户吗?",
 								onOk:()=>{
-									// return new Promise<void>(resolve => {
-									// 	req.post('device/delDevice', { id }).then(res => {
-									// 		resolve()
-									// 		if (res.code == 1) {
-									// 			message.success(res.msg);
-									// 			refresh()
-									// 		} else {
-									// 			message.error(res.msg, 1.2);
-									// 		}
-									// 	})
-									// });
 									return new Promise<void>(resolve => {
 										req.POST('admin/changeAdminStatus/'+item.admin_id, {  }).then((res) => {
 											resolve();
@@ -125,7 +115,7 @@ const Index = (_props: any, ref: any) => {
 	}
 	// 获取列表数据
 	const getList = (info: any, callback: any) => {
-		req.POST('admin/adminList', {
+		adminListApi({
 			page: info.page,
 			size: info.size,
 			orderBy: '',
@@ -151,8 +141,8 @@ const Index = (_props: any, ref: any) => {
 			centered: true,
 			maskClosable: true,
 			onOk: () => {
-				req.POST('admin/delAdmin', { admin_id: data.admin_id }).then(res => {
-					if (res.code == 1) {
+				return delAdminApi(data.adminId).then(res => {
+					if (res.code == 200) {
 						refresh()
 					} else {
 						message.error(res.msg, 1.2);
@@ -161,15 +151,12 @@ const Index = (_props: any, ref: any) => {
 			}
 		})
 	}
-	const onSearch=(data:any)=>{
-
-	}
 	return (
 
 		<React.Fragment>
 
 
-			<Title title='管理员列表' />
+
 			<SearchView
 				onSearch={(data:any)=>{
 					setSearch(data)
@@ -194,6 +181,7 @@ const Index = (_props: any, ref: any) => {
 				]}
 				buttons={[
 					<Button type="primary" onClick={() => {
+						setType("add")
 						setOpen(true);
 					}}>添加管理员</Button>
 				]}

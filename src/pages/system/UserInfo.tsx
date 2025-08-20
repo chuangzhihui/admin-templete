@@ -2,6 +2,7 @@ import React, { forwardRef, useRef, useState, useEffect } from 'react';
 import { Button, Form, Input, App } from 'antd';
 import FileList from '../../component/FileList';
 import   req from '../../util/request';
+import {editAvatarApi} from "../../api/admin/AdminApi";
 
 interface types {
     value?: string;
@@ -42,7 +43,7 @@ const Index = (_props: any, ref: any) => {
     const onFinish = (data: any) => {
         console.log(data)
         setLoading(true)
-        req.POST('admin/editAvatar', data).then(res => {
+        editAvatarApi(data).then(res => {
             if (res.code == 1) {
                 message.success(res.msg, 1.2)
                 _props.onOk()

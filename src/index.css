@@ -44,7 +44,7 @@ code {
 .ant-table-wrapper .ant-table-body{overflow: auto !important;}
 /* .ant-table-wrapper .ant-table-body::-webkit-scrollbar{display: none;} */
 /* 清除modal样式 */
-.ant-modal .ant-modal-content{padding: 0;}
+.customerModal .ant-modal .ant-modal-content{padding: 0;}
 .ant-modal .ant-modal-header{border-bottom: 1px solid #f0f0f0;margin: 0;}
 .ant-modal .ant-modal-body{padding: 24px;}
 .ant-modal-confirm .ant-modal-confirm-content{margin-top: 20px !important;}
@@ -278,3 +278,6 @@ code {
 .addImgBtn{width: 80px;height: 80px}
 
 
+.expandedRowStyle{
+  background: red;
+}

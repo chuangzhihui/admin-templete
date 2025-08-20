@@ -68,4 +68,4 @@ const Ueditor= (props) => {
         </React.Fragment>
     )
 }
-export default forwardRef(Ueditor);
+export default Ueditor;

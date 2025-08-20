@@ -1,6 +1,7 @@
 import React, {forwardRef, useEffect, useRef, useState} from "react";
 import {Select, SelectProps} from 'antd';
 import  req from '../util/request';
+import {getAdminSelectListApi, getRoleSelectListApi} from "../api/common/CommonApi";
 type SelectType = 'allrole' | 'alladmin';
 interface CusotmerSelectProps extends SelectProps{
     type:SelectType;
@@ -10,24 +11,22 @@ const CustomerSelect=(props:CusotmerSelectProps,ref:any)=>{
     const [options,setOptions]=useState<any>([]);
     const [url,setUrl]=useState<string>("")
     useEffect(()=>{
+        let api:any=null;
         if(props.type=="allrole")
         {
-            setUrl("admin/getSearchRoleList")
+            api=getRoleSelectListApi;
         }else if(props.type=="alladmin")
         {
-            setUrl("admin/getSearchAdminList")
+           api=getAdminSelectListApi;
         }
+        if(api===null) return;
+        api().then((res:any)=>{
+            if (res.code === 200) {
+                setOptions(res.data)
+            }
+        })
     },[])
-    useEffect(()=>{
-       if(url!="")
-       {
-           req.POST(url, {}).then((res:any) => {
-               if (res.code === 1) {
-                   setOptions(res.data)
-               }
-           })
-       }
-    },[url])
+
 
     return(
         <Select

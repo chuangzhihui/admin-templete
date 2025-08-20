@@ -2,6 +2,7 @@ import React, { useState, forwardRef, useImperativeHandle, useEffect } from 'rea
 import {Upload, App, Modal} from 'antd';
 import  req from '../util/request';
 import COS from 'cos-js-sdk-v5';
+import {getTosSignUrlApi, getUploadTokenApi} from "../api/system/SystemApi";
 
 let key = '';
 
@@ -17,16 +18,16 @@ const Index = (props, _ref) => {
         initToken()
     }, [])
     function initToken() {
-        req.POST('setting/getUploadToken', {}).then(res => {
-            if (res.code == 1) {
+        getUploadTokenApi().then(res => {
+            if (res.code == 200) {
                 let action;
                 if (res.data.visible === 1) {  // 七牛
-                    action = 'https://up-z2.qiniup.com';
+                    action = 'https://'+res.data.endpoint;
                 } else if (res.data.visible === 2) {  //阿里oss
                     action = res.data.domain;
                 } else if (res.data.visible === 3) {  //腾讯
                     action = res.data.path;
-                } else if (res.data.visible == 4) {  // 本地服务器
+                } else if (res.data.visible === 4) {  // 本地服务器
                     action =res.data.uploadUrl;
                 }
                 setAction(action);
@@ -84,16 +85,66 @@ const Index = (props, _ref) => {
             } else {
                 initToken();
                 let filetype = getFileType(row.file)
+                console.log(filetype)
                 props.onOk({
                     domain: configInfo.path,
                     key: row.data.key,
                     name: row.data.name,
-                    filetype,
+                    fileType: filetype,
                     type,
                     url: configInfo.path + '/' + row.data.key,
                 })
             }
         });
+    }
+
+    const tosUpload = async (row) => {
+        console.log(row)
+        const tosConfig=await getTosSignUrlApi({key:row.data.key});
+        const xhr = new XMLHttpRequest();
+        const file=row.file;
+        xhr.open('PUT', tosConfig.data.url, true);
+
+        // 设置内容类型头
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+        // 进度事件
+        xhr.upload.addEventListener('progress', (e)=> {
+            if (e.lengthComputable) {
+                const percentComplete = (e.loaded / e.total) * 100;
+                row.onProgress({ percentComplete });
+                props.onPercent && props.onPercent(Number(percentComplete.toFixed(2)))
+                console.log("进度:"+percentComplete);
+            }
+        }, false);
+
+        // 上传完成
+        xhr.onload = ()=> {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              console.log('上传成功! 状态码: ' + xhr.status);
+                initToken();
+                let filetype = getFileType(row.file)
+                props.onOk({
+                    domain: configInfo.path,
+                    key: row.data.key,
+                    name: row.data.name,
+                    fileType: filetype,
+                    type,
+                    url: tosConfig.data.domain + '/' + row.data.key,
+                })
+            } else {
+                console.log('上传失败! 状态码: ' + xhr.status)
+                message.error("上传失败");
+            }
+        };
+
+        // 错误处理
+        xhr.onerror = (err)=>{
+            row.onerror();
+        }
+
+        // 发送文件
+        xhr.send(file);
     }
     return (
         <Upload
@@ -103,9 +154,9 @@ const Index = (props, _ref) => {
             headers={{
                 token: configInfo.uptoken,  // 上传到本地服务器token
             }}
-            data={(file) => {
+            data={async (file) => {
                 let houzui = '.' + file.name.split('.')[file.name.split('.').length - 1];
-                key = "update/"+Date.now() + Math.floor(Math.random() * (999999 - 100000) + 100000) + '1' + houzui;
+                key = "admin-upload/"+Date.now() + Math.floor(Math.random() * (999999 - 100000) + 100000) + '1' + houzui;
                 let data = {};
                 if (type === 1) {  // 七牛
                     data = {
@@ -125,7 +176,13 @@ const Index = (props, _ref) => {
                         name: file.name,
                         key,
                     }
+                }else if (type === 5) {
+                    data = {
+                        name: file.name,
+                        key,
+                    }
                 }
+
                 return data
             }}
             onChange={(e) => {
@@ -140,7 +197,7 @@ const Index = (props, _ref) => {
                     let fileType = getFileType(e.file);
                     let name, domain, url;
                     if (type === 4) {  // 上传到本地
-                        if(e.file.response.code!=1)
+                        if(e.file.response.code!=200)
                         {
                             Modal.info({
                                 title:"提示!",
@@ -151,6 +208,7 @@ const Index = (props, _ref) => {
                         domain = 4;
                         name = e.file.response.data.name;
                         url = e.file.response.data.url;
+                        key=e.file.response.data.key;
                     } else {  // 上传到cdn
                         console.log(e)
                         domain = configInfo.domain;
@@ -169,7 +227,7 @@ const Index = (props, _ref) => {
                 }
                 return true;
             }}
-            customRequest={type == 3 ? txUpload : false}
+            customRequest={type == 3 ? txUpload : (type===5?tosUpload:false)}
             {...props}
         ></Upload>
     )

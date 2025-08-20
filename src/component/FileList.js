@@ -4,6 +4,7 @@ import CustomModal from './CustomerModal';
 import Title from './Title'
 import req from '../util/request';
 import CustomUpload from './Upload';
+import {addFileApi, delFileApi, getFileListApi} from "../api/system/SystemApi";
 
 const fileType = [
     { value: 1, label: '图片' },
@@ -107,10 +108,10 @@ const FileList = (props, _ref) => {
             name,
             type: type || '',
         }
-        req.POST('setting/getFileList', obj).then(res => {
-            if (res.code == 1) {
-                setList(res.data.datas);
-                setTotal(res.data.all);
+        getFileListApi(obj).then(res => {
+            if (res.code === 200) {
+                setList(res.data.list);
+                setTotal(res.data.total);
             }
         })
     }
@@ -190,9 +191,9 @@ const FileList = (props, _ref) => {
             maskClosable: true,
             onOk: () => {
                 return new Promise((resolve)=>{
-                    req.POST('setting/delFile', { id: data.id }).then(res => {
+                    delFileApi(data.id).then(res => {
                         resolve();
-                        if (res.code == 1) {
+                        if (res.code == 200) {
                             getList();
                         } else {
                             message.error(res.msg, 1.2);
@@ -204,6 +205,7 @@ const FileList = (props, _ref) => {
     }
     // 保存文件
     function uploadFile({ domain, key, name, fileType, type, url }) {
+        console.log(domain, key, name, fileType, type, url)
         let data = {
             domain: domain === 4 ? 4 : (pid === 0 ? type : 0),
             type: fileType,
@@ -212,8 +214,8 @@ const FileList = (props, _ref) => {
             url,
             pid
         }
-        req.POST('setting/addFile', data).then(res => {
-            if (res.code == 1) {
+        addFileApi(data).then(res => {
+            if (res.code == 200) {
                 getList();
                 message.success('成功！', 1.2);
                 if (fileType === 8) {

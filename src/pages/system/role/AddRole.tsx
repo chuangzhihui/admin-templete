@@ -1,6 +1,7 @@
 import React, { useImperativeHandle, forwardRef, useEffect, useState, useRef } from 'react';
 import { Button, Checkbox, Form, Input, App, Spin } from 'antd';
 import  req from '../../../util/request';
+import {addRoleApi, addRoleGetMenusApi, editRoleApi} from "../../../api/system/SystemApi";
 
 interface CheckBoxValue {
     ids?: [];
@@ -20,8 +21,8 @@ const CustomCheckBox: React.FC<CustomCheckBoxProps> = ({ value = {}, onChange })
     }, [])
     const getMenus = () => {
         setLoading(false);
-        req.POST('role/addRoleGetMenus', {}).then(res => {
-            if (res.code == 1) {
+        addRoleGetMenusApi().then(res => {
+            if (res.code == 200) {
                 let ids: any = value;
                 let menu = res.data;
                 // ids存在才改变数组数据
@@ -259,13 +260,13 @@ const Index = (_props: any, ref: any) => {
         setLoading(true);
         data.ids = JSON.stringify(data.ids);
         // console.log(data);
-        let url = 'role/addRole';
+        let api:any=addRoleApi;
         if (_props.type === 'edit') {
-            url = 'role/editRole';
-            data.role_id = _props.data.role_id;
+            api=editRoleApi;
+            data.roleId = _props.data.roleId;
         }
-        req.POST(url, data).then(res => {
-            if (res.code === 1) {
+        api(data).then((res:any) => {
+            if (res.code === 200) {
                 message.success(res.msg);
                 _props.onOk && _props.onOk();
             } else {
@@ -280,12 +281,12 @@ const Index = (_props: any, ref: any) => {
             onFinish={onFinish}
             initialValues={{
                 ids: _props.data.ids || [],
-                role_name: _props.data.role_name,
+                roleName: _props.data.roleName,
                 describe: _props.data.describe,
             }}
         >
             <div className='flwp'>
-                <Form.Item className='item49' label='角色名称' name='role_name' rules={[{ required: true, message: '请输入角色名称' }]}>
+                <Form.Item className='item49' label='角色名称' name='roleName' rules={[{ required: true, message: '请输入角色名称' }]}>
                     <Input autoComplete='off' placeholder='请输入角色名称' />
                 </Form.Item>
                 <Form.Item className='item49' label='角色描述' name='describe' rules={[{ required: true, message: '请输入角色描述' }]}>

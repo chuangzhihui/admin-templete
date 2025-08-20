@@ -9,6 +9,7 @@ export default class CustomerModal extends React.Component {
                 destroyOnClose={true}
                 footer={null}
                 closeIcon={(<p className='iconfont icon-guanbi'></p>)}
+                wrapClassName={"customerModal"}
                 {...this.props}
             ></Modal>
         )

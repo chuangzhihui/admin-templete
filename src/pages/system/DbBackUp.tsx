@@ -7,6 +7,13 @@ import  req from '../../util/request';
 import Text from '../../component/Text';
 import SearchView from "../../component/SearchView";
 import Helper from "../../util/Helper";
+import {
+    backUpDbApi,
+    downloadApi,
+    getBackDbListApi,
+    removeBackUpFileApi,
+    restoreDbApi
+} from "../../api/system/SystemApi";
 
 const Index = (_props: any, ref: any) => {
     const {
@@ -29,17 +36,17 @@ const Index = (_props: any, ref: any) => {
         }, {
             title: '操作人',
             align: 'center',
-            dataIndex: 'admin_name',
+            dataIndex: 'adminName',
             width: 150
         }, {
             title: '文件名',
             align: 'center',
-            dataIndex: 'file_name',
+            dataIndex: 'fileName',
             width: 150
         }, {
             title: '文件大小',
             align: 'center',
-            dataIndex: 'file_size',
+            dataIndex: 'fileSize',
             width: 150,
             render:(size:number)=>{
                 return Helper.getFileSize(size);
@@ -73,9 +80,9 @@ const Index = (_props: any, ref: any) => {
             content:"确定要下载该备份文件吗?",
             onOk:()=>{
                 return new Promise<void>(resolve => {
-                    req.POST('backup/download/'+item.id, {  }).then((res:any) => {
+                    downloadApi(item.id).then((res:any) => {
                         resolve();
-                        if(!res.code && res.code!=0)
+                        if(!res.code && res.code!=500)
                         {
                             Helper.saveAs(res,item.file_name)
                         }
@@ -90,9 +97,9 @@ const Index = (_props: any, ref: any) => {
             content:"确定要恢复该备份文件吗?",
             onOk:()=>{
                 return new Promise<void>(resolve => {
-                    req.POST('backup/restoreDb/'+item.id, {  }).then((res:any) => {
+                    restoreDbApi(item.id).then((res:any) => {
                         resolve()
-                        if (res.code == 1) {
+                        if (res.code == 200) {
                             message.success(res.msg);
                             refresh()
                         } else {
@@ -109,9 +116,9 @@ const Index = (_props: any, ref: any) => {
             content:"确定要删除该备份文件吗?",
             onOk:()=>{
                 return new Promise<void>(resolve => {
-                    req.POST('backup/removeBackUpFile/'+item.id, {  }).then((res:any) => {
+                    removeBackUpFileApi(item.id).then((res:any) => {
                         resolve()
-                        if (res.code == 1) {
+                        if (res.code == 200) {
                             message.success(res.msg);
                             refresh()
                         } else {
@@ -133,7 +140,7 @@ const Index = (_props: any, ref: any) => {
     }
     // 获取列表数据
     const getList = (info: any, callback: any) => {
-        req.POST('backup/getList', {
+        getBackDbListApi( {
             page: info.page,
             size: info.size,
             orderBy: '',
@@ -152,7 +159,7 @@ const Index = (_props: any, ref: any) => {
             content:"确定要备份当前数据库?",
             onOk:()=>{
                 return new Promise<void>(resolve => {
-                    req.POST('backup/backUpDb', {  }).then((res:any) => {
+                    backUpDbApi().then((res:any) => {
                         resolve()
                         if (res.code == 1) {
                             message.success(res.msg);
@@ -167,7 +174,6 @@ const Index = (_props: any, ref: any) => {
     }
     return (
         <React.Fragment>
-            <Title title='数据库备份列表' />
             <SearchView
                 onSearch={(data:any)=>{
 

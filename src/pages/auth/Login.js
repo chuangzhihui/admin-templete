@@ -5,6 +5,7 @@ import {
 } from "react-router-dom";
 import req from "../../util/request"
 import Helper from "../../util/Helper";
+import {getCaptchaApi, getSystemNameApi, LoginApi} from "../../api/login/LoginApi";
 
 const Login = () => {
     let navigate = useNavigate();
@@ -29,8 +30,8 @@ const Login = () => {
     }, [])
     // 获取系统名称
     const getSystemName = () => {
-        req.POST('login/getSystemName', {}).then(res => {
-            if (res.code === 1) {
+        getSystemNameApi().then(res => {
+            if (res.code === 200) {
                 document.title = res.data.name;
                 setName(res.data.name);
             }
@@ -38,8 +39,8 @@ const Login = () => {
     }
     // 获取图片验证码
     const getCodeUrl = () => {
-        req.POST('login/getCaptcha', {}).then(res => {
-            if (res.code === 1) {
+        getCaptchaApi().then(res => {
+            if (res.code === 200) {
                 setCodeUrl(res.data.img);
                 setUuid(res.data.uuid);
             }
@@ -48,8 +49,8 @@ const Login = () => {
     const onFinish = (data) => {
         setLoading(true);
         data.uuid = uuid;
-        req.POST('login/login', data).then(res => {
-            if (res.code === 1) {
+        LoginApi(data).then(res => {
+            if (res.code === 200) {
                 localStorage.setItem("honghuToken", res.data.token)
                 message.success("登录成功")
                 navigate('/admin', { replace: true, })
@@ -82,6 +83,7 @@ const Login = () => {
             >
                 <Form.Item name="username" rules={[{ required: true, message: '请输入账号!' }]}>
                     <Input
+                        style={{ color:"#fff"}}
                         prefix={<span className='iconfont icon-yonghu'></span>}
                         placeholder="请输入账号"
                     />
@@ -90,6 +92,7 @@ const Login = () => {
                     <Input.Password
                         prefix={<span className='iconfont icon-mima'></span>}
                         type="password"
+                        style={{ color:"#fff"}}
                         placeholder="请输入密码"
                         autoComplete="new-password"
                     />
@@ -99,6 +102,7 @@ const Login = () => {
                         <Input
                             prefix={<span className='iconfont icon-a-yanzhengmaanquan'></span>}
                             type="text"
+                            style={{ color:"#fff"}}
                             placeholder="请输入图形验证码"
                             autoComplete="off"
                         />

@@ -1,9 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
   <component name="ChangeListManager">
-    <list default="true" id="28e8e385-64bc-4239-aa17-1fb0fc5d2f43" name="Default Changelist" comment="修改路由模式">
+    <list default="true" id="28e8e385-64bc-4239-aa17-1fb0fc5d2f43" name="Default Changelist" comment="修复bug">
+      <change afterPath="$PROJECT_DIR$/src/api/CommonProps.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/admin/AdminApi.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/admin/AdminApiProps.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/common/CommonApi.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/login/LoginApi.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/login/LoginApiProps.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/system/SystemApi.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.development" beforeDir="false" afterPath="$PROJECT_DIR$/.env.development" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/CustomerModal.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/CustomerModal.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/CustomerSelect.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/CustomerSelect.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/Editor.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/Editor.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/FileList.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/FileList.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/Select.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/Select.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/Table.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/Table.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/component/Upload.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/component/Upload.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/index.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/pages/Layout.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/Layout.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/auth/Login.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/auth/Login.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/AuthConfig.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/AuthConfig.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/DbBackUp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/DbBackUp.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/EditPwd.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/EditPwd.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/OperationLog.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/OperationLog.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/UploadSet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/UploadSet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/UserInfo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/UserInfo.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/admin/AddAdmin.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/admin/AddAdmin.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/admin/AdminList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/admin/AdminList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/menu/AddMenu.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/menu/AddMenu.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/menu/MenuSet.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/menu/MenuSet.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/role/AddRole.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/role/AddRole.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/role/RoleList.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/role/RoleList.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/set/AddBasic.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/set/AddBasic.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/pages/system/set/BasicInfo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/pages/system/set/BasicInfo.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/reset.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/reset.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/util/Store.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/util/Store.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/util/request.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/util/request.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/yarn.lock" beforeDir="false" afterPath="$PROJECT_DIR$/yarn.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -14,6 +53,12 @@
     <option name="PUSH_AUTO_UPDATE" value="true" />
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;17059566269&quot;
+  }
+}</component>
   <component name="GitSEFilterConfiguration">
     <file-type-list>
       <filtered-out-file-type name="LOCAL_BRANCH" />
@@ -22,24 +67,40 @@
       <filtered-out-file-type name="COMMIT_BY_MESSAGE" />
     </file-type-list>
   </component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/honghukeji-cn/templete-admin-ts.git&quot;,
+    &quot;accountId&quot;: &quot;08b32c0b-4821-4242-a62e-f41fd2832411&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
   <component name="ProjectId" id="2kxrhmLIpGDMUIb8y8lFE1WX1Ay" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+  <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">
-    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
-    <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
-    <property name="WebServerToolWindowFactoryState" value="false" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/src/util" />
-    <property name="node.js.detected.package.eslint" value="true" />
-    <property name="node.js.selected.package.eslint" value="(autodetect)" />
-    <property name="nodejs_package_manager_path" value="yarn" />
-    <property name="vue.rearranger.settings.migration" value="true" />
-  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Node.js.Upload.js.executor&quot;: &quot;Run&quot;,
+    &quot;Node.js.request.ts.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Volumes/Project/资料/技术框架模板/管理后台模板/admin-ts&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;yarn&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.import&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/laozhang/Desktop/开发模板/admin-ts/node_modules/typescript/lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/util" />
@@ -53,6 +114,13 @@
       <recent name="$PROJECT_DIR$/src/pages/system/role" />
       <recent name="$PROJECT_DIR$/src/pages/system/admin" />
     </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-6a121458b545-JavaScript-WS-251.25410.117" />
+      </set>
+    </attachedChunks>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -99,7 +167,21 @@
       <workItem from="1741506678769" duration="52000" />
       <workItem from="1741506771864" duration="3051000" />
       <workItem from="1741526981227" duration="598000" />
-      <workItem from="1741574358150" duration="2432000" />
+      <workItem from="1741574358150" duration="2502000" />
+      <workItem from="1741771814404" duration="2119000" />
+      <workItem from="1747109122555" duration="1604000" />
+      <workItem from="1749131370506" duration="6360000" />
+      <workItem from="1749632103992" duration="5292000" />
+      <workItem from="1749639680097" duration="1321000" />
+      <workItem from="1749652605719" duration="24597000" />
+      <workItem from="1749731417417" duration="9219000" />
+      <workItem from="1749805716979" duration="2392000" />
+      <workItem from="1749829505547" duration="6648000" />
+      <workItem from="1749986996662" duration="10444000" />
+      <workItem from="1750065173162" duration="2140000" />
+      <workItem from="1751212021818" duration="617000" />
+      <workItem from="1751884069028" duration="615000" />
+      <workItem from="1751945600166" duration="1739000" />
     </task>
     <task id="LOCAL-00001" summary="init">
       <created>1724315054792</created>
@@ -150,7 +232,22 @@
       <option name="project" value="LOCAL" />
       <updated>1741506608131</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="修复bug">
+      <created>1741578288260</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1741578288260</updated>
+    </task>
+    <task id="LOCAL-00009" summary="修复bug">
+      <option name="closed" value="true" />
+      <created>1747109185721</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1747109185721</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -166,7 +263,6 @@
         </entry>
       </map>
     </option>
-    <option name="oldMeFiltersMigrated" value="true" />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init" />
@@ -174,17 +270,7 @@
     <MESSAGE value="修复图片上传和富文本框" />
     <MESSAGE value="修改请求" />
     <MESSAGE value="修改路由模式" />
-    <option name="LAST_COMMIT_MESSAGE" value="修改路由模式" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="javascript">
-          <url>file://$PROJECT_DIR$/src/pages/system/UploadSet.tsx</url>
-          <line>179</line>
-          <option name="timeStamp" value="1" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
+    <MESSAGE value="修复bug" />
+    <option name="LAST_COMMIT_MESSAGE" value="修复bug" />
   </component>
 </project>

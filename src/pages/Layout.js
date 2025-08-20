@@ -1,11 +1,10 @@
 import React, { createRef, useEffect, useState, lazy, Suspense } from 'react';
 import {Layout, Menu, Dropdown, Tabs, App, theme, Modal} from 'antd';
-import   req from '../util/request';
 import CustomModal from '../component/CustomerModal';
 import Title from '../component/Title';
 import {Components,getRoute} from "./Route";
 import Store from "../util/Store";
-import {Outlet, useLocation, useNavigate} from 'react-router-dom'
+import {useLocation, useNavigate} from 'react-router-dom'
 // 子页面
 import EditPwd from './system/EditPwd';  //修改密码
 import UserInfo from './system/UserInfo';  //个人信息
@@ -13,23 +12,13 @@ import SetColor from './system/SetColor';  //主题配色
 // loading页
 import Loading from './Loading';
 import Page404 from "./Page404";
-import Helper from "../util/Helper";
-function getItem(label, key, path, icon, children, type) {
-    return {
-        key,
-        icon,
-        children,
-        label,
-        type,
-        path
-    };
-}
-
+import {getLoginInfoApi, logoutApi} from "../api/admin/AdminApi";
 const { Header, Content, Sider } = Layout;
 let rootSubmenuKeys = [];
 let tabRef = [];
-const list = (path, id) => {
+const list = (path, id,label) => {
     var MyComponentt = Components[path];
+    console.log(Components);
     if(!MyComponentt){
         MyComponentt=Page404;
     }
@@ -37,6 +26,7 @@ const list = (path, id) => {
     return(
         <Suspense fallback={<Loading />}>
             <div className="container bgbai ">
+                <Title title={label} />
                 <MyComponentt ref={tabRef[id]} />
             </div>
         </Suspense>
@@ -86,51 +76,7 @@ const Index = () => {
             )
         }]
     const navigate = useNavigate()
-    useEffect(() => {
-
-        window.onpopstate = (e) => {
-
-            // 业务逻辑
-            const route = getRoute()
-            console.log(route,"route")
-            if (!route || !route.id) return
-            Store.path = route.id
-            const {data} = Helper.findNode({
-                tree: Store.menus,
-                id: route.id,
-                idKey: 'path',
-                childrenKey: 'child'
-            })
-            try {
-                console.log(data,"data")
-                setActiveKey(String(data.id));  // 设置选中tab
-
-                if (data.level === 2) {
-                    Store.routePosition = {
-                        p: data.p,
-                        s: data.s
-                    }
-                    setSelectedKeys([String(data.id), String(data.pid)]);  // 设置选中的menu
-                    setOpenKeys([String(data.pid)])  // 设置打开的menu
-
-                } else {
-                    Store.routePosition = {
-                        p: data.p,
-                    }
-                    setSelectedKeys([String(data.id)]);  // 设置选中的menu
-                    setOpenKeys([String(data.id)])  // 设置打开的menu
-                    //
-
-                }
-            } catch (e) {
-                console.error("error",e)
-            }
-        };
-        return () => {
-            // 回退事件只用于当前组件，则需要在组件销毁时把回退事件销毁
-            window.onpopstate = null;
-        };
-    }, []);
+    const location = useLocation();
     useEffect(() => {
         if (path) {
             Store.path = path
@@ -146,25 +92,16 @@ const Index = () => {
     }, [])
     //安全退出
     const loginOut=()=>{
-        req.POST('admin/loginOut', {}).then(res => {
-            localStorage.removeItem('honghuToken')
-            message.success('再见', () => {
-                window.location.href = '';
-            })
-        }).catch(e=>{
-            localStorage.removeItem('honghuToken')
-            message.success('再见', () => {
-                window.location.href = '';
-            })
+       logoutApi();
+        localStorage.removeItem('czhToken')
+        message.success('再见', () => {
+            window.location.href = '';
         })
-
     }
     // 获取左边导航等数据
     const getData = () => {
-        req.POST('admin/getLoginInfo', {}).then(res => {
-            if (res.code == 1) {
-                let items = [];
-                let menus = res.data.menus;
+        getLoginInfoApi().then(res => {
+            if (res.code === 200) {
                 setSysName(res.data.name)
                 setUsername(res.data.username)
                 setAvatar(res.data.avatar)
@@ -174,136 +111,122 @@ const Index = () => {
                         username: res.data.username,
                         systemName: res.data.name }
                 )
-                setChangePwdType(res.data.change_pwd_type);
-                if(res.data.change_pwd_type>0)
+                setChangePwdType(res.data.changePwdType);
+                if(res.data.changePwdType>0)
                 {
                     Modal.confirm({
                         title:"警告",
-                        content:res.data.change_pwd_tip,
+                        content:res.data.changePwdTip,
                         cancelText:"稍后再说",
                         okText:"立即修改",
-                        cancelButtonProps:{disabled:res.data.change_pwd_type==2},
+                        cancelButtonProps:{disabled:res.data.changePwdType==2},
                         onOk:()=>{
                             setPwdVisible(true)
                         }
                     })
                 }
-                rootSubmenuKeys = [];
-                if(!Store.routePosition)
-                {
-                    Store.routePosition={
-                        p:0,s:0
-                    }
-                }
-                const routePosition = Store.routePosition
-                for (let i in menus) {
-                    let child = menus[i].child;
-                    menus[i].level = 1
-                    if (child.length > 0) {
-                        rootSubmenuKeys.push(String(menus[i].id))
-                        let c_menu = [];
-                        for (let j in child) {
-                            child[j].p = Number(i)
-                            child[j].s = Number(j)
-                            child[j].pid = Number(menus[i].id)
-                            child[j].level = 2
-                            c_menu.push(
-                                getItem(child[j].title, String(child[j].id), child[j].path)
-                            )
-                        }
 
-                        items.push(
-                            getItem(menus[i].title, String(menus[i].id), menus[i].path, (<p className={`iconfont ${menus[i].icon}`}></p>), c_menu)
-                        )
-                    } else {
-                        if (menus[i].path && menus[i].path != '') {
-                            items.push(
-                                getItem(menus[i].title, String(menus[i].id), menus[i].path,
-                                    (<p className={`iconfont ${menus[i].icon}`}></p>))
-                            )
-                        }
-                    }
-                }
-                Store.menus = menus
-                // 设置选择的menu
-                let setSelectedKeysArr, selectedLabel, selectedId, SelectedPath;
-                console.log(routePosition)
-                if(routePosition && routePosition.p && menus[routePosition.p].child.length === 0)
-                {
-                    setSelectedKeysArr = [String(menus[routePosition.p].id)];
-                    selectedLabel = {
-                        label: menus[routePosition.p].title,
-                        key: String(menus[routePosition.p].id),
-                        path: menus[routePosition.p].path,
-                        ...routePosition,
-                        closable: false
-                    }
-                    selectedId = String(menus[routePosition.p].id)
-                    SelectedPath = String(menus[routePosition.p].path)
-                }else{
-                    setSelectedKeysArr = [String(menus[routePosition.p].child[routePosition.s].id), String(menus[routePosition.p].id)];
-                    selectedId = String(menus[routePosition.p].child[routePosition.s].id)
-                    SelectedPath = String(menus[routePosition.p].child[routePosition.s].path)
-                    selectedLabel = {
-                        label: menus[routePosition.p].child[routePosition.s].title,
-                        key: String(menus[routePosition.p].child[routePosition.s].id),
-                        path: menus[routePosition.p].child[routePosition.s].path,
-                        ...routePosition,
-                        closable: false
-                    }
-                }
-                setSelectedKeys(setSelectedKeysArr)
-                // 设置左边menu
-                setMenu(items)
-                // 设置打开的menu
-
-                if (menus[routePosition.p].child.length) {
-                    // console.log(menus[routePosition.p].id)
-                    // console.log([String(rootSubmenuKeys[routePosition.p])])
-                    setOpenKeys([String(menus[routePosition.p].id)])
-
-                }
-                // setOpenKeys([String(rootSubmenuKeys[0])])
-                selectedLabel.children=list(selectedLabel.path,selectedLabel.key)
-                // 设置tab页
-                setTabs([
-                    selectedLabel
-                ])
-                // 设置选中的tab
-                setActiveKey(selectedId);
-                // 设置内容页
-                setPath(SelectedPath)
+                let menus =makeMenus(res.data.menus);
+                setMenu(menus);
             }
         })
     }
+    const makeMenus=(sources,level=1)=>{
+        let datas=[];
+        for (let i=0; i<sources.length; i++){
+            let source = sources[i];
+            let menu={
+                key:String(source.id),
+                label:source.title,
+                path:source.path,
+                icon:level===1?<p className={`iconfont ${source.icon}`}></p>:null,
+                children:source.child?.length>0?makeMenus(source.child,level+1):null
+            }
+            datas.push(menu);
+
+        }
+        return datas;
+    }
+    //监听menus 变化
+    useEffect(()=>{
+        if(menu.length>0){
+            //获取当前url
+            console.log(location)
+            let pathArr = location.pathname.split('/');
+            let pathName=pathArr.length===3?pathArr[2]:"";
+
+            let menuInfo=null;
+            let sources=menu;
+            if(pathName!=="")
+            {
+                sources=initMenuByPath(JSON.parse(JSON.stringify(menu)),pathName)
+            }
+            menuInfo=initMenuLabel(sources);
+            setOpenKeys(menuInfo.ekeys);
+            setSelectedKeys(menuInfo.keys)
+            setTabs([
+                menuInfo.tab
+            ])
+            setActiveKey(menuInfo.tab.key)
+            setPath(menuInfo.path)
+        }
+    },[menu])
+    const initMenuByPath=(sources,path)=>{
+        let allDatas=[];
+        for (let i=0; i<sources.length; i++){
+            let source = sources[i];
+            let obj=null;
+            if(source.path===path)
+            {
+               obj=source;
+            }else{
+                if(source.children&&source.children.length>0)
+                {
+                    let subDatas=initMenuByPath(source.children,path);
+                    if(subDatas.length>0)
+                    {
+                        obj=source;
+                        obj.children=subDatas;
+                    }
+                }
+            }
+            if(obj!=null)
+            {
+                allDatas.push(obj);
+            }
+        }
+        return allDatas;
+    }
+    const initMenuLabel=(sources,keys=[],ekeys=[])=>{
+        let item=sources[0];
+        keys.push(item.key);
+        if(item.children?.length>0){
+            ekeys.push(item.key);
+            return initMenuLabel(item.children,keys,ekeys);
+        }
+        return {
+            keys,ekeys,tab:{
+                label: item.label, key: item.key, path: item.path, closable: false,
+                children:list(item.path,item.key,item.label)
+            }
+        };
+    }
     // 左边导航点击
     const onClick = (e) => {
-        // console.log('click ', e.keyPath);
         let row = menu.find(item => item.key == e.key);
-        // console.log(row)
-        if (!row) {
+        if (!row) {  // 没找到一级
             bsd:
                 for (let i in menu) {
                     let child = menu[i].children;
                     if (child) {
                         let index = child.findIndex(d => d.key == e.key);
+
                         if (index > -1) {
+                            console.log(child[index])
                             // 设置选中tab
                             setActiveKey(String(child[index].key))
                             // 调用tab变化
-                            console.log(child[index])
-                            add({
-                                label: child[index].label,
-                                key: String(child[index].key),
-                                path: child[index].path,
-                                p: Number(i),
-                                s: Number(index)
-
-                            });
-                            Store.routePosition = {
-                                p: Number(i),
-                                s: Number(index)
-                            }
+                            add({ label: child[index].label, key: String(child[index].key), path: child[index].path });
                             // 设置内容页
                             setPath(child[index].path);
                             break bsd
@@ -311,12 +234,11 @@ const Index = () => {
                     }
                 }
         } else {  // 以及存在且path不为空
+            console.log(row,e)
             // 设置选择的tab
             setActiveKey(String(row.key))
-            const p = menu.findIndex(item => item.key == row.key)
             // 调用tab变化
-            add({ label: row.label, key: String(row.key), path: row.path,
-                p });
+            add({ label: row.label, key: String(row.key), path: row.path });
             // 设置内容页
             setPath(row.path);
         }
@@ -359,7 +281,7 @@ const Index = () => {
 
         } else {
             setTabs([...tabs, { label: data.label, key: data.key, path: data.path, closable: true,
-                children:list(data.path,data.key),
+                children:list(data.path,data.key,data.label),
                 p: data.p,
                 s: data.s
             }])

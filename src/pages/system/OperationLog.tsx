@@ -6,6 +6,7 @@ import CustomerSelect from "../../component/CustomerSelect";
 import   req from '../../util/request';
 import Text from '../../component/Text';
 import SearchView from "../../component/SearchView";
+import {adminLogApi} from "../../api/admin/AdminApi";
 
 const Index = (_props: any, ref: any) => {
     const {
@@ -101,7 +102,7 @@ const Index = (_props: any, ref: any) => {
     }
     // 获取列表数据
     const getList = (info: any, callback: any) => {
-        req.POST('admin/adminLog', {
+        adminLogApi({
             page: info.page,
             size: info.size,
             orderBy: '',
@@ -116,7 +117,6 @@ const Index = (_props: any, ref: any) => {
     }
     return (
         <React.Fragment>
-            <Title title='操作日志列表' />
             <SearchView
                 onSearch={(data:any)=>{
                     setSearch(data)
@@ -135,7 +135,7 @@ const Index = (_props: any, ref: any) => {
                             placeholder='请选择操作人'
                         />,
                         label:"操作人",
-                        name:"admin_id"
+                        name:"adminId"
                     },
                     {
                         node:  <Input

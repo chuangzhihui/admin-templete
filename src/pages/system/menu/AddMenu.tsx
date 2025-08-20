@@ -2,6 +2,7 @@ import React, { forwardRef, useState, useEffect } from 'react';
 import { Button, Form, Input, Select, Switch, App } from 'antd';
 import  req from '../../../util/request';
 import icon from './icon.json';
+import {addMenuApi, editMenuApi, getMenusByPidApi} from "../../../api/system/SystemApi";
 
 const { Option } = Select;
 const levelList = [
@@ -27,8 +28,8 @@ const Index = (_props: any, ref: any) => {
     }, []);
     // 通过pid获取目录
     const getMenus = (type: number, pid: number = 0) => {
-        req.POST('menu/getMenusByPid', { pid }).then(res => {
-            if (res.code === 1) {
+        getMenusByPidApi(pid).then(res => {
+            if (res.code === 200) {
                 if (type === 1) {
                     setFirMenu(res.data);
                 } else if (type === 2) {
@@ -49,16 +50,15 @@ const Index = (_props: any, ref: any) => {
             data.pid = 0;
         }
         data.display = data.display ? 1 : 0;
-        data.needLog = data.needLog ? 1 : 0;
         data.path = data.path || '';
         data.route = data.route || '';
-        let url = 'menu/addMenu';
+        let api:any=addMenuApi;
         if (_props.type == 'edit') {  //编辑
-            url = 'menu/editMenu';
+            api=editMenuApi;
             data.id = _props.data.id;
         }
-        req.POST(url, data).then(res => {
-            if (res.code === 1) {
+        api(data).then((res:any) => {
+            if (res.code === 200) {
                 message.success(res.msg, 1.2)
                 _props.onOk && _props.onOk();
             } else {
@@ -128,9 +128,6 @@ const Index = (_props: any, ref: any) => {
             <div className='flexCenter'>
                 <Form.Item name='display' label='显示状态：' valuePropName="checked" style={{ flex: 1 }}>
                     <Switch checkedChildren="显示" unCheckedChildren="隐藏" />
-                </Form.Item>
-                <Form.Item name='needLog' label='打印日志：' valuePropName="checked">
-                    <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </Form.Item>
             </div>
             <Button loading={loading} type="primary" htmlType='submit' className='marglauto block margt20'>确定</Button>
